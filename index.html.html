@@ -433,10 +433,7 @@
       .film::after {
         bottom: 5px;
       }
-      .film .ph {
-        aspect-ratio: 2.39/1;
-        transition: 0.8s;
-      }
+     .film .ph{aspect-ratio:16/9;transition:.8s}
       .sc:hover .film .ph {
         filter: brightness(1.25) contrast(1.05);
       }
@@ -582,12 +579,10 @@
         justify-content: center;
         padding: 0 70px;
       }
-      .stage .ph {
-        height: 100%;
-        aspect-ratio: 2/3;
-        max-width: 100%;
-        cursor: default;
-      }
+     .stage .ph{height:100%;width:100%;max-width:100%;cursor:default}
+.stage .ph img{object-fit:contain}
+.ph.cf .bl{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) brightness(.5)}
+.ph.cf img{position:absolute;inset:0;object-fit:contain}
       .arr {
         position: absolute;
         top: 50%;
@@ -1015,6 +1010,14 @@
         color: var(--red);
         transform: scale(1.1);
       }
+      .name {
+        white-space: nowrap;
+      }
+      @media (max-width: 760px) {
+        .name {
+          font-size: clamp(46px, 18vw, 150px);
+        }
+      }
       @media (hover: none) {
         .glow,
         .cur {
@@ -1337,6 +1340,88 @@
           height: 340px;
         }
       }
+      .hero .ph,
+      .mag .ph,
+      .pol .ph {
+        cursor: default;
+      }
+      .more {
+        display: inline-block;
+        margin-top: 50px;
+        border: 1px solid var(--red);
+        color: var(--red);
+        padding: 15px 32px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        font-size: 11px;
+        transition: 0.4s;
+      }
+      .more:hover {
+        background: var(--red);
+        color: #0a0806;
+      }
+      #allshoots {
+        display: none;
+        padding-top: 130px;
+        min-height: 100vh;
+      }
+      body.sv #allshoots {
+        display: block;
+      }
+      body.sv .hero,
+      body.sv .marquee,
+      body.sv section:not(#allshoots) {
+        display: none;
+      }
+      .back {
+        display: inline-block;
+        color: var(--mute);
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        margin-bottom: 30px;
+        transition: 0.3s;
+      }
+      .back:hover {
+        color: var(--red);
+      }
+      .gridall {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px 26px;
+        margin-top: 50px;
+      }
+      .gc {
+        cursor: pointer;
+      }
+      .gc .ph {
+        aspect-ratio: 4/5;
+        transition: 0.6s;
+      }
+      .gc:hover .ph {
+        filter: brightness(1.2);
+      }
+      .gc h3 {
+        font-size: 26px;
+        font-weight: 500;
+        margin-top: 14px;
+      }
+      .gc p {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--mute);
+        margin-top: 6px;
+      }
+      @media (max-width: 760px) {
+        .gridall {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 30px 14px;
+        }
+        .gc h3 {
+          font-size: 20px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1355,7 +1440,9 @@
 
     <header class="hero" id="top">
       <div class="scope"></div>
-      <div class="ph" data-hint="add portrait" id="hp"></div>
+      <div class="ph" id="hp">
+        <img src="./imgs/photo_74_2026-12-03_15-34-12.jpg" alt="Malak" />
+      </div>
       <h1 class="name">MALAK<i>Fashion · Editorial · Runway</i></h1>
       <svg class="badge" viewBox="0 0 130 130">
         <defs>
@@ -1418,7 +1505,7 @@
       <h2>Cover <em>girl.</em></h2>
       <div class="cover">
         <div class="mag">
-          <div class="ph" data-hint="add cover photo" id="mg"></div>
+          <div class="ph" id="mg"></div>
           <b>MODE</b><em>MALAK<br />The new face</em><u></u>
         </div>
         <p>
@@ -1433,6 +1520,14 @@
       <p class="lbl rv">Scenes · 02 — tap a scene to play</p>
       <h2 class="rv">The <em>photoshoots.</em></h2>
       <div class="scenes" id="list"></div>
+      <a class="more" href="#shoots" id="more">View all shoots →</a>
+    </section>
+
+    <section id="allshoots">
+      <a class="back" href="#top">← Back to portfolio</a>
+      <p class="lbl">All photoshoots</p>
+      <h2>Every <em>scene.</em></h2>
+      <div class="gridall" id="glist"></div>
     </section>
 
     <section id="walk" class="rv" style="padding-top: 20px">
@@ -1472,15 +1567,12 @@
     </footer>
 
     <div id="lb">
-      <div class="top">  
+      <div class="top">
         <div>
           <h3 id="lt"></h3>
           <small id="ls"></small>
         </div>
-        <div>
-          <button class="btn" id="add">+ Add photos</button
-          ><button class="btn" id="x">Close ✕</button>
-        </div>
+        <div><button class="btn" id="x">Close ✕</button></div>
       </div>
       <div class="stage">
         <button class="arr" id="pv" aria-label="Previous">←</button>
@@ -1511,31 +1603,97 @@
         ["#4d4a38", "#12110b"],
         ["#2f4640", "#0a100e"],
       ];
+      /* ===== YOUR PHOTOS: file paths go here (see notes) =====
+   cover: the magazine cover photo | polaroids: 4 square photos
+   Each shoot below has its own  imgs:[ ... ]  list. Empty list = placeholder frames. */
+      const PHOTOS = { cover: "./imgs/photo_10_2026-12-03_15-34-09.jpg", 
+      polaroids: ["imgs/photo_30_2026-12-03_15-34-10.jpg", "imgs/photo_16_2026-12-03_15-35-04.jpg", "imgs/photo_18_2026-12-03_15-35-04.jpg", "imgs/photo_36_2026-12-03_15-35-06.jpg"] };
       const S = [
-        { t: "Golden Hour", s: "Editorial · 2026 · Photographer Name", n: 8 },
-        { t: "Studio Noir", s: "Beauty · 2026 · Photographer Name", n: 6 },
-        { t: "Cairo Streets", s: "Lookbook · 2025 · Photographer Name", n: 10 },
-        { t: "Summer Collection", s: "Campaign · 2025 · Brand Name", n: 7 },
-      ].map((x) => ({ ...x, imgs: Array(x.n).fill(null) }));
+        {
+          t: "Golden Hour",
+          s: "Editorial · 2026 · Photographer Name",
+          n: 8,
+          imgs: ["imgs/photo_37_2026-12-03_15-35-06.jpg"],
+        },
+        {
+          t: "Studio Noir",
+          s: "Beauty · 2026 · Photographer Name",
+          n: 6,
+          imgs: ["imgs/photo_48_2026-12-03_15-34-11.jpg"],
+        },
+        {
+          t: "Cairo Streets",
+          s: "Lookbook · 2025 · Photographer Name",
+          n: 10,
+          imgs: ["imgs/photo_65_2026-12-03_15-34-12.jpg"],
+        },
+        {
+          t: "Summer Collection",
+          s: "Campaign · 2025 · Brand Name",
+          n: 7,
+          imgs: ["imgs/photo_90_2026-12-03_15-34-13.jpg"],
+        },
+        {
+          t: "Shoot 05",
+          s: "Editorial · 2025 · Photographer Name",
+          n: 6,
+          imgs: [],
+        },
+        {
+          t: "Shoot 06",
+          s: "Beauty · 2025 · Photographer Name",
+          n: 6,
+          imgs: [],
+        },
+        {
+          t: "Shoot 07",
+          s: "Lookbook · 2024 · Photographer Name",
+          n: 6,
+          imgs: [],
+        },
+        { t: "Shoot 08", s: "Campaign · 2024 · Brand Name", n: 6, imgs: [] },
+        {
+          t: "Shoot 09",
+          s: "Editorial · 2024 · Photographer Name",
+          n: 6,
+          imgs: [],
+        },
+        { t: "Shoot 10", s: "Runway · 2023 · Show Name", n: 6, imgs: [] },
+      ].map((x) => {
+        const im = x.imgs && x.imgs.length ? x.imgs : Array(x.n).fill(null);
+        return { ...x, imgs: im, n: im.length };
+      });
       const bg = (a, k) => {
         const c = tones[(a + k) % tones.length];
         return `linear-gradient(${140 + k * 19}deg,${c[0]},${c[1]})`;
       };
-      const list = document.getElementById("list");
+      const list = document.getElementById("list"),
+        glist = document.getElementById("glist");
       S.forEach((x, i) => {
-        const d = document.createElement("div");
-        d.className = "sc rv";
-        d.innerHTML = `<div class="no">0${i + 1}</div><div><div class="film"><div class="ph" style="background:${bg(i, 0)}"></div></div><h3>${x.t}</h3><p>${x.s.split(" · ").slice(0, 2).join(" · ")} · ${x.n} frames</p></div>`;
-        d.onclick = () => open(i);
-        x.card = d.querySelector(".film .ph");
-        list.appendChild(d);
-      });
+        const meta = `${x.s.split(" · ").slice(0, 2).join(" · ")} · ${x.n} frames`;
+        if (i < 4) {
+          const d = document.createElement("div");
+          d.className = "sc rv";
+          d.innerHTML = `<div class="no">${String(i + 1).padStart(2, "0")}</div><div><div class="film"><div class="ph" style="background:${bg(i, 0)}"></div></div><h3>${x.t}</h3><p>${meta}</p></div>`;
+          d.onclick = () => open(i);
+          x.card = d.querySelector(".film .ph");
+          list.appendChild(d);
+        }
+        const g = document.createElement("div");
+        g.className = "gc rv";
+        g.innerHTML = `<div class="ph" style="background:${bg(i, 0)}"></div><h3>${x.t}</h3><p>${meta}</p>`;
+        g.onclick = () => open(i);
+        x.gcard = g.querySelector(".ph");
+        glist.appendChild(g);
+     if(x.imgs[0]){const u=x.imgs[0],im=`<div class="bl" style="background-image:url('${u}')"></div><img src="${u}" alt="">`;[x.card,x.gcard].forEach(el=>{if(el){el.classList.add('cf');el.innerHTML=im}})}});
+
+       
       const io = new IntersectionObserver(
         (es) =>
           es.forEach((e) => {
             if (e.isIntersecting) {
               e.target.classList.add("in");
-              io.unobserve(e.target); 
+              io.unobserve(e.target);
             }
           }),
         { threshold: 0.15 },
@@ -1547,8 +1705,8 @@
       let cur = 0,
         k = 0;
       function paint(el, s, j) {
-        el.style.background = bg(s, j); 
-        el.innerHTML = S[s].imgs[j] ? `<img src="${S[s].imgs[j]}" alt="">` : "";
+ el.style.background=S[s].imgs[j]?'#000':bg(s,j);
+         el.innerHTML = S[s].imgs[j] ? `<img src="${S[s].imgs[j]}" alt="">` : "";
       }
       function render() {
         const x = S[cur];
@@ -1606,45 +1764,7 @@
         if (Math.abs(d) > 50) go(d < 0 ? 1 : -1);
         x0 = null;
       });
-      const inp = document.createElement("input");
-      inp.type = "file";
-      inp.accept = "image/*";
-      document.getElementById("add").onclick = () => {
-        inp.multiple = true;
-        inp.onchange = () => {
-          const fs = [...inp.files];
-          let done = 0;
-          const arr = [];
-          fs.forEach((f, j) => {
-            const r = new FileReader();
-            r.onload = (e) => {
-              arr[j] = e.target.result;
-              if (++done === fs.length) {
-                S[cur].imgs = arr;
-                S[cur].n = arr.length;
-                k = 0;
-                S[cur].card.innerHTML = `<img src="${arr[0]}" alt="">`;
-                render();
-              }
-            };
-            r.readAsDataURL(f);
-          });
-        };
-        inp.click();
-      };
       const hp = document.getElementById("hp");
-      hp.onclick = () => {
-        inp.multiple = false;
-        inp.onchange = () => {
-          const r = new FileReader();
-          r.onload = (e) => {
-            hp.innerHTML = `<img src="${e.target.result}" alt="">`;
-            hp.removeAttribute("data-hint");
-          };
-          r.readAsDataURL(inp.files[0]);
-        };
-        inp.click();
-      };
 
       const pc = ["Natural light", "Close up", "Profile", "Full length"];
       const pl = document.getElementById("polas");
@@ -1654,22 +1774,14 @@
         d.innerHTML = `<i></i><div class="ph" style="background:${bg(i, 2)}"></div><span>${c}</span>`;
         pl.appendChild(d);
       });
-      function pick(el, multi) {
-        el.onclick = () => {
-          inp.multiple = false;
-          inp.onchange = () => {
-            const r = new FileReader();
-            r.onload = (e) => {
-              el.innerHTML = `<img src="${e.target.result}" alt="">`;
-              el.removeAttribute("data-hint");
-            };
-            r.readAsDataURL(inp.files[0]);
-          };
-          inp.click();
-        };
-      }
-      document.querySelectorAll(".pol .ph").forEach((e) => pick(e));
-      pick(document.getElementById("mg"));
+      if (PHOTOS.cover)
+        document.getElementById("mg").innerHTML =
+          `<img src="${PHOTOS.cover}" alt="">`;
+      PHOTOS.polaroids.forEach((u, i) => {
+        if (u)
+          pl.children[i].querySelector(".ph").innerHTML =
+            `<img src="${u}" alt="">`;
+      });
       const co = new IntersectionObserver(
         (es) =>
           es.forEach((e) => {
@@ -1912,6 +2024,23 @@
             setTimeout(() => f.remove(), 550);
           }, i * 160);
       }, 1400);
+      /* second page: #shoots shows every shoot, everything else shows the home page */
+      document.getElementById("more").style.display =
+        S.length > 4 ? "" : "none";
+      function route() {
+        const on = location.hash === "#shoots";
+        document.body.classList.toggle("sv", on);
+        if (on) {
+          scrollTo(0, 0);
+        } else if (location.hash.length > 1) {
+          try {
+            const t = document.querySelector(location.hash);
+            if (t) setTimeout(() => t.scrollIntoView(), 0);
+          } catch (e) {}
+        }
+      }
+      addEventListener("hashchange", route);
+      route();
     </script>
   </body>
 </html>
